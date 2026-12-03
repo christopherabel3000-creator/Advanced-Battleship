@@ -1,0 +1,28 @@
+# Send the newest iPhone build of a new version for App Store review.
+#
+# Run it by hand (Actions, Submit for App Store review, Run workflow) or ask Claude. It makes the
+# version from the Xcode project's MARKETING_VERSION in App Store Connect, fills in What's New from
+# appstore/listing.md, attaches the newest processed build and submits it (see scripts/asc-submit.py).
+# It uses the same App Store Connect API key secrets as the iPhone app workflow. Runs on Linux, so it
+# doesn't wait in line for a Mac.
+name: Submit update for App Store review
+
+on:
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyjwt[crypto]" requests
+      - name: Submit
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python scripts/asc-submit.py

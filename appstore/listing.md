@@ -130,3 +130,8 @@ Free. Every country and region except the 27 European Union countries (selling t
 ## Encryption
 
 The app only uses standard HTTPS, so it's exempt. `ITSAppUsesNonExemptEncryption` is already set to NO in Info.plist, so App Store Connect won't ask.
+
+## Version 1.1: What's New (4,000 characters)
+
+- Join the Discord from the game to talk with other players and suggest what comes next. The link is also on the support page.
+
