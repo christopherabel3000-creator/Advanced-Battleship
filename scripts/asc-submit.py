@@ -129,6 +129,11 @@ if not any((i.get("relationships", {}).get("appStoreVersion", {}).get("data") or
         "type": "reviewSubmissionItems",
         "relationships": {"reviewSubmission": ref("reviewSubmissions", sub["id"]),
                           "appStoreVersion": ref("appStoreVersions", ver_id)}}})
+# The app's tips (in-app purchases) go in together with this version: see scripts/asc-tips.py
+if os.path.exists(os.path.join(ROOT, "scripts", "asc-tips.py")):
+    import subprocess
+    if subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "asc-tips.py"), "submit", sub["id"]]).returncode:
+        sys.exit("::error::The tips couldn't be sent with this version, so it wasn't submitted.")
 call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", {"data": {
     "type": "reviewSubmissions", "id": sub["id"], "attributes": {"submitted": True}}})
 msg = f"Version {version} (build {build['attributes']['version']}) submitted for App Store review."

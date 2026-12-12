@@ -9,6 +9,15 @@ name: Submit update for App Store review
 
 on:
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Only report where the tips stand; submit nothing"
+        type: boolean
+        default: false
+      cancel_waiting:
+        description: "First take back a submission that's still waiting for review"
+        type: boolean
+        default: false
 
 jobs:
   submit:
@@ -20,7 +29,29 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "pyjwt[crypto]" requests
+      - name: Where the tips stand
+        if: inputs.check_only
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python scripts/asc-tips.py status
+      - name: Take back the waiting submission
+        if: inputs.cancel_waiting && !inputs.check_only
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python scripts/asc-cancel.py
+      - name: Tips
+        if: ${{ !inputs.check_only }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python scripts/asc-tips.py
       - name: Submit
+        if: ${{ !inputs.check_only }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
